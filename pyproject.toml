@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tunelock"
+dynamic = ["version"]
+description = "三平台加密音乐解密工具链（QQ音乐 mflac/mgg、酷狗 kgg/kgma、网易云 ncm）与逆向笔记"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = [
+    "cryptography>=41.0",
+]
+
+[project.optional-dependencies]
+gui = ["tkinterdnd2>=0.3"]
+analysis = ["pefile>=2023.2.7", "capstone>=5.0"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+tunelock = "tools.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ChuXunYu/tunelock"
+Repository = "https://github.com/ChuXunYu/tunelock"
+
+[tool.setuptools.dynamic]
+version = { attr = "tools.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["tools*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"

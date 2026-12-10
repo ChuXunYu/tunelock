@@ -3,6 +3,7 @@
 > 三平台加密音乐解密工具链 + 一份可复用的逆向笔记。
 > QQ 音乐 `mflac/mgg`、酷狗 `kgg/kgma/kgm`、网易云 `ncm` → 直接拿到 `flac/mp3/ogg`。
 
+[![TuneLock CI](https://github.com/ChuXunYu/tunelock/actions/workflows/ci.yml/badge.svg)](https://github.com/ChuXunYu/tunelock/actions/workflows/ci.yml)
 ![platform](https://img.shields.io/badge/platform-Windows-0078d4)
 ![python](https://img.shields.io/badge/python-3.9%2B-3776ab)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -27,7 +28,7 @@ ncm       ─┘        (统一调度)
 ## 为什么值得看
 
 - **三套方案真的跑通了，不是伪代码**：每个平台都有实测数据和逐字节验证（见文末）
-- **一份代码两种用法**：`python -m tools`（批量/脚本）与 `tools/gui.py`（拖拽/进度/取消）共用同一个调度核心，不存在"GUI 能解 CLI 不能解"
+- **一份代码两种用法**：`tunelock` / `python -m tools`（批量/脚本）与 `tools/gui.py`（拖拽/进度/取消）共用同一个调度核心，不存在"GUI 能解 CLI 不能解"
 - **逆向过程写下来了**：每平台 4 篇（文件格式 / 算法 / 工具链 / 版本更新后怎么重新定位），换版本时照着走，不用从零再来
 - **不靠猜**：算法结论都能追到具体 DLL 的 RVA、导出序号或固定常量，见 [`docs/`](docs/README.md)
 - **干净**：仓库里没有音频、没有厂商私有 DLL、没有编译产物之外的二进制
@@ -37,11 +38,13 @@ ncm       ─┘        (统一调度)
 ```powershell
 git clone https://github.com/ChuXunYu/tunelock.git
 cd tunelock
-pip install -r requirements.txt          # 只有 cryptography
+pip install -e .                         # 安装核心依赖（cryptography）并注册 tunelock 命令
 
-python -m tools info    samples -r      # 先体检：能不能解、走哪条路
-python -m tools decrypt samples -r -o .\decoded
+tunelock info    samples -r              # 先体检：能不能解、走哪条路（等价于 python -m tools）
+tunelock decrypt samples -r -o .\decoded
 ```
+
+> 可选依赖可按需安装：`pip install -e ".[gui]"`（GUI 拖拽）、`pip install -e ".[analysis]"`（逆向分析脚本）、`pip install -e ".[dev]"`（测试与代码检查）。
 
 图形界面：
 
@@ -64,7 +67,7 @@ pwsh -File build\build.ps1                 # 编 QqmDec.exe（需 32 位 gcc）+
 tunelock/
 ├── tools/
 │   ├── decrypt.py          统一调度（GUI/CLI 共用）
-│   ├── cli.py              python -m tools decrypt | info
+│   ├── cli.py              tunelock / python -m tools decrypt | info
 │   ├── gui.py              图形界面
 │   ├── netease.py          网易云 ncm
 │   ├── kugou.py            酷狗 kgg（纯 Python）
@@ -77,9 +80,12 @@ tunelock/
 │   │   ├── qqmusic/        QqmDec.c（解密器）、QqmKeyDump.cs（密钥 dump）、bin/
 │   │   └── kugou/          kgm_dec.c（kgma/kgm 解密器）、bin/
 │   └── analysis/           disasm.py / scan_dll.py / read_tail.py / dump_key.py
+├── tests/                  纯 Python 单元测试（无需外部音频或本机 DLL）
 ├── docs/                   逆向笔记（qqmusic / kugou / netease 各 4 篇 + gui.md）
 ├── build/                  build.ps1 / build.sh
+├── scripts/                CI 工作流本地同步脚本（sync-ci.ps1 / sync-ci.sh）
 ├── samples/                样本放这里（.gitignore 已忽略，仓库里只有说明）
+├── pyproject.toml          PEP 621 打包与工具配置（含 tunelock CLI 入口）
 ├── requirements.txt        核心依赖
 └── requirements-optional.txt  GUI 拖拽 + 分析脚本
 ```
@@ -93,7 +99,7 @@ tunelock/
 | 酷狗 kgma | `Daniel Powter - Free Loop.kgma` | 23,047,198 → 23,046,174 字节，输出头 `66 4C 61 43`（`fLaC`） |
 | 酷狗 kgg | 3 个样本 | 报「本机数据库无该歌 eKey」：样本是 2026-08 下载的，eKey 已被轮换，属预期 |
 
-想自己复现：把正版下载的加密文件丢进 `samples/<平台>/`，跑 `python -m tools info samples -r` 看判定，再 `decrypt`。
+想自己复现：把正版下载的加密文件丢进 `samples/<平台>/`，跑 `tunelock info samples -r` 看判定，再 `decrypt`。
 
 ## 环境变量
 
